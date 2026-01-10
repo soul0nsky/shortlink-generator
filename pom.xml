@@ -98,7 +98,7 @@
                 <configuration>
                     <java>
                         <googleJavaFormat>
-                            <version>1.23.0</version>
+                            <version>1.28.0</version>
                             <style>AOSP</style>
                         </googleJavaFormat>
 
@@ -106,8 +106,6 @@
                             <include>src/**/*.java</include>
                         </includes>
                     </java>
-
-<!--                    <ratchetFrom>origin/main</ratchetFrom>-->
                 </configuration>
 
                 <executions>

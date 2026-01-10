@@ -6,8 +6,6 @@ import com.google.gson.TypeAdapter;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import ru.mifi.shortlink.domain.ShortLink;
-
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -18,11 +16,12 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import ru.mifi.shortlink.domain.ShortLink;
 
 /**
  * In-memory реализация репозитория с сохранением в JSON файл.
  *
- * Данные сохраняются в JSON при каждом изменении и загружаются при старте.
+ * <p>Данные сохраняются в JSON при каждом изменении и загружаются при старте.
  */
 public class InMemoryLinkRepository implements LinkRepository {
 
@@ -38,8 +37,8 @@ public class InMemoryLinkRepository implements LinkRepository {
     }
 
     /**
-     * Создаём Gson с адаптером для Instant (Java 8+ Date/Time API).
-     * Стандартный Gson не умеет сериализовать Instant из коробки.
+     * Создаём Gson с адаптером для Instant (Java 8+ Date/Time API). Стандартный Gson не умеет
+     * сериализовать Instant из коробки.
      */
     private Gson createGson() {
         return new GsonBuilder()
@@ -78,10 +77,11 @@ public class InMemoryLinkRepository implements LinkRepository {
 
     @Override
     public int removeExpired() {
-        List<String> expiredCodes = linksByCode.entrySet().stream()
-                .filter(entry -> entry.getValue().isExpired())
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toList());
+        List<String> expiredCodes =
+                linksByCode.entrySet().stream()
+                        .filter(entry -> entry.getValue().isExpired())
+                        .map(Map.Entry::getKey)
+                        .collect(Collectors.toList());
 
         expiredCodes.forEach(linksByCode::remove);
 
@@ -107,16 +107,12 @@ public class InMemoryLinkRepository implements LinkRepository {
         return linksByCode.size();
     }
 
-    /**
-     * Сохраняет все ссылки в JSON файл.
-     * Вызывается при каждом изменении данных.
-     */
+    /** Сохраняет все ссылки в JSON файл. Вызывается при каждом изменении данных. */
     private void saveToFile() {
         try {
             // Преобразуем в DTO для корректной сериализации
-            List<LinkDto> dtos = linksByCode.values().stream()
-                    .map(this::toDto)
-                    .collect(Collectors.toList());
+            List<LinkDto> dtos =
+                    linksByCode.values().stream().map(this::toDto).collect(Collectors.toList());
 
             try (Writer writer = Files.newBufferedWriter(dataFilePath)) {
                 gson.toJson(dtos, writer);
@@ -126,9 +122,7 @@ public class InMemoryLinkRepository implements LinkRepository {
         }
     }
 
-    /**
-     * Загружает ссылки из JSON файла при старте.
-     */
+    /** Загружает ссылки из JSON файла при старте. */
     private void loadFromFile() {
         if (!Files.exists(dataFilePath)) {
             System.out.println("✓ Файл данных не найден, начинаем с чистого хранилища");
@@ -136,7 +130,7 @@ public class InMemoryLinkRepository implements LinkRepository {
         }
 
         try (Reader reader = Files.newBufferedReader(dataFilePath)) {
-            Type listType = new TypeToken<List<LinkDto>>(){}.getType();
+            Type listType = new TypeToken<List<LinkDto>>() {}.getType();
             List<LinkDto> dtos = gson.fromJson(reader, listType);
 
             if (dtos != null) {
@@ -177,13 +171,11 @@ public class InMemoryLinkRepository implements LinkRepository {
                 dto.clickLimit,
                 dto.currentClicks,
                 Instant.parse(dto.createdAt),
-                Instant.parse(dto.expiresAt)
-        );
+                Instant.parse(dto.expiresAt));
     }
 
     /**
-     * DTO для JSON сериализации.
-     * Используем простые типы чтобы Gson мог сериализовать без проблем.
+     * DTO для JSON сериализации. Используем простые типы чтобы Gson мог сериализовать без проблем.
      */
     private static class LinkDto {
         String shortCode;
@@ -195,9 +187,7 @@ public class InMemoryLinkRepository implements LinkRepository {
         String expiresAt;
     }
 
-    /**
-     * TypeAdapter для сериализации/десериализации Instant.
-     */
+    /** TypeAdapter для сериализации/десериализации Instant. */
     private static class InstantTypeAdapter extends TypeAdapter<Instant> {
         @Override
         public void write(JsonWriter out, Instant value) throws IOException {

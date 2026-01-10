@@ -1,21 +1,20 @@
 package ru.mifi.shortlink.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.mifi.shortlink.repository.InMemoryLinkRepository;
 import ru.mifi.shortlink.repository.LinkRepository;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
  * Тесты для генератора коротких кодов.
  *
- * - алгоритм сокращения и механизм уникальности.
+ * <p>- алгоритм сокращения и механизм уникальности.
  */
 @DisplayName("CodeGenerator Tests")
 class CodeGeneratorTest {
@@ -61,8 +60,7 @@ class CodeGeneratorTest {
             String code = generator.generate(testUser);
 
             for (char c : code.toCharArray()) {
-                assertTrue(validChars.indexOf(c) >= 0,
-                        "Недопустимый символ в коде: " + c);
+                assertTrue(validChars.indexOf(c) >= 0, "Недопустимый символ в коде: " + c);
             }
         }
     }
@@ -73,7 +71,8 @@ class CodeGeneratorTest {
         long combinations = generator.getPossibleCombinations();
         assertTrue(combinations > 0);
 
-        // Для алфавита 57 символов и длины 6: 57^6 = 34,296,447,249 (34 млрд достаточно для уникальности)
+        // Для алфавита 57 символов и длины 6: 57^6 = 34,296,447,249 (34 млрд достаточно для
+        // уникальности)
         assertTrue(combinations > 1_000_000);
     }
 }

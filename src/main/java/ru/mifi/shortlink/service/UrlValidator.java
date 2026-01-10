@@ -1,18 +1,14 @@
 package ru.mifi.shortlink.service;
 
-import ru.mifi.shortlink.exception.InvalidUrlException;
-
 import java.net.URI;
 import java.net.URISyntaxException;
+import ru.mifi.shortlink.exception.InvalidUrlException;
 
 /**
  * Валидатор URL адресов.
  *
- * Проверяет:
- * - Корректность синтаксиса URL
- * - Наличие схемы (http/https)
- * - Наличие хоста
- * - Максимальную длину
+ * <p>Проверяет: - Корректность синтаксиса URL - Наличие схемы (http/https) - Наличие хоста -
+ * Максимальную длину
  */
 public class UrlValidator {
 
@@ -34,8 +30,8 @@ public class UrlValidator {
 
         // Проверяем длину
         if (trimmedUrl.length() > MAX_URL_LENGTH) {
-            throw new InvalidUrlException(trimmedUrl,
-                    "URL слишком длинный (максимум " + MAX_URL_LENGTH + " символов)");
+            throw new InvalidUrlException(
+                    trimmedUrl, "URL слишком длинный (максимум " + MAX_URL_LENGTH + " символов)");
         }
 
         // Добавляем схему если отсутствует
@@ -52,8 +48,8 @@ public class UrlValidator {
         // Проверяем схему
         String scheme = uri.getScheme();
         if (scheme == null || !isAllowedScheme(scheme)) {
-            throw new InvalidUrlException(trimmedUrl,
-                    "URL должен начинаться с http:// или https://");
+            throw new InvalidUrlException(
+                    trimmedUrl, "URL должен начинаться с http:// или https://");
         }
 
         // Проверяем наличие хоста
@@ -64,16 +60,13 @@ public class UrlValidator {
 
         // Проверяем что хост содержит хотя бы одну точку (исключаем localhost для простоты)
         if (!host.contains(".") && !host.equals("localhost")) {
-            throw new InvalidUrlException(trimmedUrl,
-                    "Некорректный домен: " + host);
+            throw new InvalidUrlException(trimmedUrl, "Некорректный домен: " + host);
         }
 
         return normalizedUrl;
     }
 
-    /**
-     * Добавляет https:// если схема отсутствует.
-     */
+    /** Добавляет https:// если схема отсутствует. */
     private static String normalizeUrl(String url) {
         String lower = url.toLowerCase();
         if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
@@ -91,9 +84,7 @@ public class UrlValidator {
         return false;
     }
 
-    /**
-     * Проверяет валидность URL без выброса исключения.
-     */
+    /** Проверяет валидность URL без выброса исключения. */
     public static boolean isValid(String url) {
         try {
             validate(url);

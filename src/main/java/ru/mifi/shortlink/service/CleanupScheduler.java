@@ -1,16 +1,15 @@
 package ru.mifi.shortlink.service;
 
-import ru.mifi.shortlink.repository.LinkRepository;
-
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import ru.mifi.shortlink.repository.LinkRepository;
 
 /**
  * Планировщик автоматической очистки просроченных ссылок.
  *
- * Использует ScheduledExecutorService для периодического запуска очистки.
- * Выполняется в отдельном daemon-потоке, не блокирует завершение приложения.
+ * <p>Использует ScheduledExecutorService для периодического запуска очистки. Выполняется в
+ * отдельном daemon-потоке, не блокирует завершение приложения.
  */
 public class CleanupScheduler {
 
@@ -24,19 +23,20 @@ public class CleanupScheduler {
         this.intervalSeconds = intervalSeconds;
 
         // Создаём пул с daemon-потоком (не препятствует завершению JVM)
-        this.scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "link-cleanup-scheduler");
-            thread.setDaemon(true);
-            return thread;
-        });
+        this.scheduler =
+                Executors.newSingleThreadScheduledExecutor(
+                        runnable -> {
+                            Thread thread = new Thread(runnable, "link-cleanup-scheduler");
+                            thread.setDaemon(true);
+                            return thread;
+                        });
     }
 
     /**
      * Запускает планировщик очистки.
      *
-     * Очистка запускается:
-     * - Сразу при старте (initialDelay = 0)
-     * - Затем периодически с заданным интервалом
+     * <p>Очистка запускается: - Сразу при старте (initialDelay = 0) - Затем периодически с заданным
+     * интервалом
      */
     public void start() {
         if (running) {
@@ -45,19 +45,15 @@ public class CleanupScheduler {
 
         scheduler.scheduleAtFixedRate(
                 this::performCleanup,
-                0,                    // Запускаем сразу
-                intervalSeconds,      // Интервал между запусками
-                TimeUnit.SECONDS
-        );
+                0, // Запускаем сразу
+                intervalSeconds, // Интервал между запусками
+                TimeUnit.SECONDS);
 
         running = true;
         System.out.println("✓ Планировщик очистки запущен (интервал: " + intervalSeconds + " сек)");
     }
 
-    /**
-     * Останавливает планировщик.
-     * Ожидает завершения текущей задачи до 5 секунд.
-     */
+    /** Останавливает планировщик. Ожидает завершения текущей задачи до 5 секунд. */
     public void stop() {
         if (!running) {
             return;
@@ -77,10 +73,7 @@ public class CleanupScheduler {
         System.out.println("✓ Планировщик очистки остановлен");
     }
 
-    /**
-     * Выполняет очистку просроченных ссылок.
-     * Вызывается периодически планировщиком.
-     */
+    /** Выполняет очистку просроченных ссылок. Вызывается периодически планировщиком. */
     private void performCleanup() {
         try {
             int removed = repository.removeExpired();
@@ -95,6 +88,7 @@ public class CleanupScheduler {
 
     /**
      * Принудительно запускает очистку (для тестирования или ручного вызова).
+     *
      * @return количество удалённых ссылок
      */
     public int forceCleanup() {

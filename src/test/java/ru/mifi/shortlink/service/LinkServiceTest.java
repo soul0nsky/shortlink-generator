@@ -1,5 +1,9 @@
 package ru.mifi.shortlink.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,18 +16,11 @@ import ru.mifi.shortlink.exception.LinkNotFoundException;
 import ru.mifi.shortlink.repository.InMemoryLinkRepository;
 import ru.mifi.shortlink.repository.LinkRepository;
 
-import java.util.List;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
  * Тесты для сервиса коротких ссылок.
  *
- * - создание уникальных ссылок
- * - лимит переходов и блокировка
- * - контроль доступа
- * - уведомления об исчерпании лимита
+ * <p>- создание уникальных ссылок - лимит переходов и блокировка - контроль доступа - уведомления
+ * об исчерпании лимита
  */
 @DisplayName("LinkService Tests")
 class LinkServiceTest {
@@ -64,8 +61,7 @@ class LinkServiceTest {
     @Test
     @DisplayName("Выбрасывает исключение для невалидного URL")
     void shouldThrowForInvalidUrl() {
-        assertThrows(InvalidUrlException.class,
-                () -> service.createShortLink("", userUuid));
+        assertThrows(InvalidUrlException.class, () -> service.createShortLink("", userUuid));
     }
 
     @Test
@@ -85,8 +81,7 @@ class LinkServiceTest {
     @Test
     @DisplayName("Выбрасывает исключение для несуществующей ссылки")
     void shouldThrowForNonExistentLink() {
-        assertThrows(LinkNotFoundException.class,
-                () -> service.resolveAndTrack("nonexistent"));
+        assertThrows(LinkNotFoundException.class, () -> service.resolveAndTrack("nonexistent"));
     }
 
     @Test
@@ -100,8 +95,8 @@ class LinkServiceTest {
         service.resolveAndTrack(shortCode);
 
         // Третий должен выбросить исключение
-        LinkExpiredException ex = assertThrows(LinkExpiredException.class,
-                () -> service.resolveAndTrack(shortCode));
+        LinkExpiredException ex =
+                assertThrows(LinkExpiredException.class, () -> service.resolveAndTrack(shortCode));
 
         assertEquals(LinkExpiredException.Reason.LIMIT_EXHAUSTED, ex.getReason());
     }
@@ -149,7 +144,8 @@ class LinkServiceTest {
         ShortLink link = service.createShortLink("https://example.com", userUuid);
         UUID otherUser = UUID.randomUUID();
 
-        assertThrows(AccessDeniedException.class,
+        assertThrows(
+                AccessDeniedException.class,
                 () -> service.deleteLink(link.getShortCode(), otherUser));
     }
 
@@ -170,7 +166,8 @@ class LinkServiceTest {
         ShortLink link = service.createShortLink("https://example.com", userUuid);
         UUID otherUser = UUID.randomUUID();
 
-        assertThrows(AccessDeniedException.class,
+        assertThrows(
+                AccessDeniedException.class,
                 () -> service.updateLinkLimit(link.getShortCode(), otherUser, 100));
     }
 }

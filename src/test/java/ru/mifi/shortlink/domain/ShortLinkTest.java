@@ -1,19 +1,16 @@
 package ru.mifi.shortlink.domain;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
  * Тесты для доменной модели ShortLink.
  *
- * - лимит переходов
- * - время жизни
- * - проверка владельца
+ * <p>- лимит переходов - время жизни - проверка владельца
  */
 @DisplayName("ShortLink Domain Tests")
 class ShortLinkTest {

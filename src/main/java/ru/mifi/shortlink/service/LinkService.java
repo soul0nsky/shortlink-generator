@@ -1,14 +1,14 @@
 package ru.mifi.shortlink.service;
 
-import ru.mifi.shortlink.domain.ShortLink;
-
 import java.util.List;
 import java.util.UUID;
+import ru.mifi.shortlink.domain.ShortLink;
 
 /**
- * Интерфейс сервиса для работы с короткими ссылками (принцип SOLID - Interface Segregation и Dependency Inversion)
+ * Интерфейс сервиса для работы с короткими ссылками (принцип SOLID - Interface Segregation и
+ * Dependency Inversion)
  *
- * Определяет контракт бизнес-операций, не зависящий от реализации.
+ * <p>Определяет контракт бизнес-операций, не зависящий от реализации.
  */
 public interface LinkService {
 
@@ -30,7 +30,8 @@ public interface LinkService {
      * @param ttlSeconds время жизни в секундах (если null - используется дефолтное)
      * @return созданная короткая ссылка
      */
-    ShortLink createShortLink(String originalUrl, UUID ownerUuid, Integer clickLimit, Long ttlSeconds);
+    ShortLink createShortLink(
+            String originalUrl, UUID ownerUuid, Integer clickLimit, Long ttlSeconds);
 
     /**
      * Выполняет переход по короткой ссылке.
@@ -42,9 +43,7 @@ public interface LinkService {
      */
     String resolveAndTrack(String shortCode);
 
-    /**
-     * Возвращает все ссылки пользователя.
-     */
+    /** Возвращает все ссылки пользователя. */
     List<ShortLink> getUserLinks(UUID ownerUuid);
 
     /**
@@ -56,18 +55,12 @@ public interface LinkService {
      */
     void deleteLink(String shortCode, UUID requestingUser);
 
-    /**
-     * Обновляет лимит переходов для ссылки.
-     */
+    /** Обновляет лимит переходов для ссылки. */
     void updateLinkLimit(String shortCode, UUID requestingUser, int newLimit);
 
-    /**
-     * Получает информацию о ссылке.
-     */
+    /** Получает информацию о ссылке. */
     ShortLink getLinkInfo(String shortCode);
 
-    /**
-     * Возвращает общее количество активных ссылок.
-     */
+    /** Возвращает общее количество активных ссылок. */
     int getActiveLinksCount();
 }

@@ -1,8 +1,6 @@
 package ru.mifi.shortlink.exception;
 
-/**
- * Исключение выбрасывается когда ссылка не найдена по короткому коду.
- */
+/** Исключение выбрасывается когда ссылка не найдена по короткому коду. */
 public class LinkNotFoundException extends RuntimeException {
 
     private final String shortCode;

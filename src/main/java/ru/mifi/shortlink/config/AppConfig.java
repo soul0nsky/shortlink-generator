@@ -8,11 +8,9 @@ import java.util.Properties;
 
 /**
  * Конфигурация приложения с загрузкой параметров из файла.
-
- * Порядок загрузки:
- * 1. Ищем внешний файл config.properties рядом с JAR
- * 2. Если нет — загружаем application.properties из resources
- * 3. Если ничего нет — используем значения по умолчанию
+ *
+ * <p>Порядок загрузки: 1. Ищем внешний файл config.properties рядом с JAR 2. Если нет — загружаем
+ * application.properties из resources 3. Если ничего нет — используем значения по умолчанию
  */
 public class AppConfig {
 
@@ -59,10 +57,12 @@ public class AppConfig {
             }
         }
 
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream(INTERNAL_CONFIG_FILE)) {
+        try (InputStream is =
+                getClass().getClassLoader().getResourceAsStream(INTERNAL_CONFIG_FILE)) {
             if (is != null) {
                 props.load(is);
-                System.out.println("✓ Конфигурация загружена из встроенного " + INTERNAL_CONFIG_FILE);
+                System.out.println(
+                        "✓ Конфигурация загружена из встроенного " + INTERNAL_CONFIG_FILE);
                 applyProperties(props);
             } else {
                 System.out.println("✓ Используются значения по умолчанию");
@@ -75,8 +75,11 @@ public class AppConfig {
     private void applyProperties(Properties props) {
         this.defaultClickLimit = getIntProperty(props, "default.click.limit", DEFAULT_CLICK_LIMIT);
         this.defaultTtlSeconds = getLongProperty(props, "default.ttl.seconds", DEFAULT_TTL_SECONDS);
-        this.shortCodeLength = getIntProperty(props, "short.code.length", DEFAULT_SHORT_CODE_LENGTH);
-        this.cleanupIntervalSeconds = getLongProperty(props, "cleanup.interval.seconds", DEFAULT_CLEANUP_INTERVAL_SECONDS);
+        this.shortCodeLength =
+                getIntProperty(props, "short.code.length", DEFAULT_SHORT_CODE_LENGTH);
+        this.cleanupIntervalSeconds =
+                getLongProperty(
+                        props, "cleanup.interval.seconds", DEFAULT_CLEANUP_INTERVAL_SECONDS);
         this.dataFilePath = props.getProperty("data.file.path", DEFAULT_DATA_FILE);
     }
 
@@ -104,27 +107,41 @@ public class AppConfig {
         return defaultValue;
     }
 
-    public int getDefaultClickLimit() { return defaultClickLimit; }
-    public long getDefaultTtlSeconds() { return defaultTtlSeconds; }
-    public int getShortCodeLength() { return shortCodeLength; }
-    public long getCleanupIntervalSeconds() { return cleanupIntervalSeconds; }
-    public String getDataFilePath() { return dataFilePath; }
+    public int getDefaultClickLimit() {
+        return defaultClickLimit;
+    }
+
+    public long getDefaultTtlSeconds() {
+        return defaultTtlSeconds;
+    }
+
+    public int getShortCodeLength() {
+        return shortCodeLength;
+    }
+
+    public long getCleanupIntervalSeconds() {
+        return cleanupIntervalSeconds;
+    }
+
+    public String getDataFilePath() {
+        return dataFilePath;
+    }
 
     @Override
     public String toString() {
         return String.format(
-                "Конфигурация:\n" +
-                        "  • Лимит переходов по умолчанию: %d\n" +
-                        "  • Время жизни ссылки: %d сек (%s)\n" +
-                        "  • Длина короткого кода: %d символов\n" +
-                        "  • Интервал очистки: %d сек\n" +
-                        "  • Файл данных: %s",
+                "Конфигурация:\n"
+                        + "  • Лимит переходов по умолчанию: %d\n"
+                        + "  • Время жизни ссылки: %d сек (%s)\n"
+                        + "  • Длина короткого кода: %d символов\n"
+                        + "  • Интервал очистки: %d сек\n"
+                        + "  • Файл данных: %s",
                 defaultClickLimit,
-                defaultTtlSeconds, formatDuration(defaultTtlSeconds),
+                defaultTtlSeconds,
+                formatDuration(defaultTtlSeconds),
                 shortCodeLength,
                 cleanupIntervalSeconds,
-                dataFilePath
-        );
+                dataFilePath);
     }
 
     private String formatDuration(long seconds) {

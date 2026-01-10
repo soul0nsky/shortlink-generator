@@ -1,5 +1,12 @@
 package ru.mifi.shortlink.cli;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Scanner;
+import java.util.UUID;
 import ru.mifi.shortlink.config.AppConfig;
 import ru.mifi.shortlink.domain.ShortLink;
 import ru.mifi.shortlink.domain.User;
@@ -9,17 +16,7 @@ import ru.mifi.shortlink.exception.LinkExpiredException;
 import ru.mifi.shortlink.exception.LinkNotFoundException;
 import ru.mifi.shortlink.service.LinkService;
 
-import java.awt.Desktop;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.List;
-import java.util.Scanner;
-import java.util.UUID;
-
-/**
- * Консольный интерфейс приложения.
- */
+/** Консольный интерфейс приложения. */
 public class ConsoleInterface {
 
     private final LinkService linkService;
@@ -33,9 +30,7 @@ public class ConsoleInterface {
         this.scanner = new Scanner(System.in);
     }
 
-    /**
-     * Запускает интерактивный консольный интерфейс.
-     */
+    /** Запускает интерактивный консольный интерфейс. */
     public void start() {
         printWelcome();
 
@@ -53,9 +48,7 @@ public class ConsoleInterface {
         System.out.println();
     }
 
-    /**
-     * Авторизация пользователя по UUID.
-     */
+    /** Авторизация пользователя по UUID. */
     private void authenticateUser() {
         System.out.println("Для работы с сервисом необходимо идентифицироваться.");
         System.out.println();
@@ -110,9 +103,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Основной цикл обработки команд.
-     */
+    /** Основной цикл обработки команд. */
     private void mainLoop() {
         while (true) {
             printMenu();
@@ -154,6 +145,7 @@ public class ConsoleInterface {
 
     /**
      * Обрабатывает введённую команду.
+     *
      * @return false если нужно завершить программу
      */
     private boolean processCommand(String input) {
@@ -183,9 +175,7 @@ public class ConsoleInterface {
         return true;
     }
 
-    /**
-     * Создание новой короткой ссылки.
-     */
+    /** Создание новой короткой ссылки. */
     private void handleCreate() {
         System.out.print("Введите URL для сокращения: ");
         String url = scanner.nextLine().trim();
@@ -195,16 +185,23 @@ public class ConsoleInterface {
             return;
         }
 
-        System.out.print("Задать лимит переходов? (Enter = по умолчанию " + config.getDefaultClickLimit() + "): ");
+        System.out.print(
+                "Задать лимит переходов? (Enter = по умолчанию "
+                        + config.getDefaultClickLimit()
+                        + "): ");
         String limitInput = scanner.nextLine().trim();
         Integer customLimit = parseIntOrNull(limitInput);
 
-        System.out.print("Задать время жизни в секундах? (Enter = по умолчанию " + config.getDefaultTtlSeconds() + "): ");
+        System.out.print(
+                "Задать время жизни в секундах? (Enter = по умолчанию "
+                        + config.getDefaultTtlSeconds()
+                        + "): ");
         String ttlInput = scanner.nextLine().trim();
         Long customTtl = parseLongOrNull(ttlInput);
 
         try {
-            ShortLink link = linkService.createShortLink(url, currentUser.getUuid(), customLimit, customTtl);
+            ShortLink link =
+                    linkService.createShortLink(url, currentUser.getUuid(), customLimit, customTtl);
 
             System.out.println();
             System.out.println("╔═══════════════════════════════════════════════════════════╗");
@@ -222,9 +219,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Переход по короткой ссылке.
-     */
+    /** Переход по короткой ссылке. */
     private void handleGo() {
         System.out.print("Введите короткий код: ");
         String shortCode = scanner.nextLine().trim();
@@ -253,9 +248,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Открывает URL в браузере.
-     */
+    /** Открывает URL в браузере. */
     private void openInBrowser(String url) {
         try {
             if (Desktop.isDesktopSupported()) {
@@ -271,11 +264,11 @@ public class ConsoleInterface {
             Runtime runtime = Runtime.getRuntime();
 
             if (os.contains("mac")) {
-                runtime.exec(new String[]{"open", url});
+                runtime.exec(new String[] {"open", url});
             } else if (os.contains("win")) {
-                runtime.exec(new String[]{"rundll32", "url.dll,FileProtocolHandler", url});
+                runtime.exec(new String[] {"rundll32", "url.dll,FileProtocolHandler", url});
             } else if (os.contains("nux") || os.contains("nix")) {
-                runtime.exec(new String[]{"xdg-open", url});
+                runtime.exec(new String[] {"xdg-open", url});
             } else {
                 System.out.println("⚠ Не удалось открыть браузер автоматически");
                 System.out.println("  Скопируйте ссылку: " + url);
@@ -287,9 +280,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Показывает все ссылки пользователя.
-     */
+    /** Показывает все ссылки пользователя. */
     private void handleList() {
         List<ShortLink> links = linkService.getUserLinks(currentUser.getUuid());
 
@@ -306,16 +297,15 @@ public class ConsoleInterface {
         for (ShortLink link : links) {
             String status = link.isActive() ? "✓" : "✗";
             System.out.printf("  %s [%s] %s%n", status, link.getShortCode(), link.getOriginalUrl());
-            System.out.printf("     Переходов: %d/%d | Истекает: %s%n",
+            System.out.printf(
+                    "     Переходов: %d/%d | Истекает: %s%n",
                     link.getCurrentClicks(), link.getClickLimit(), link.getExpiresAt());
         }
 
         System.out.println("─────────────────────────────────────────────────────────────");
     }
 
-    /**
-     * Редактирование лимита переходов.
-     */
+    /** Редактирование лимита переходов. */
     private void handleEdit() {
         System.out.print("Введите короткий код ссылки: ");
         String shortCode = scanner.nextLine().trim();
@@ -340,9 +330,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Удаление ссылки.
-     */
+    /** Удаление ссылки. */
     private void handleDelete() {
         System.out.print("Введите короткий код для удаления: ");
         String shortCode = scanner.nextLine().trim();
@@ -358,9 +346,7 @@ public class ConsoleInterface {
         }
     }
 
-    /**
-     * Информация о ссылке.
-     */
+    /** Информация о ссылке. */
     private void handleInfo() {
         System.out.print("Введите короткий код: ");
         String shortCode = scanner.nextLine().trim();
@@ -373,28 +359,29 @@ public class ConsoleInterface {
             System.out.println("  Код:           " + link.getShortCode());
             System.out.println("  Оригинал:      " + link.getOriginalUrl());
             System.out.println("  Статус:        " + (link.isActive() ? "Активна" : "Неактивна"));
-            System.out.println("  Переходов:     " + link.getCurrentClicks() + " из " + link.getClickLimit());
+            System.out.println(
+                    "  Переходов:     " + link.getCurrentClicks() + " из " + link.getClickLimit());
             System.out.println("  Осталось:      " + link.getRemainingClicks());
             System.out.println("  Создана:       " + link.getCreatedAt());
             System.out.println("  Истекает:      " + link.getExpiresAt());
-            System.out.println("  Владелец:      " + (link.isOwnedBy(currentUser.getUuid()) ? "Вы" : "Другой пользователь"));
+            System.out.println(
+                    "  Владелец:      "
+                            + (link.isOwnedBy(currentUser.getUuid())
+                                    ? "Вы"
+                                    : "Другой пользователь"));
 
         } catch (LinkNotFoundException e) {
             System.out.println("✗ Ссылка не найдена");
         }
     }
 
-    /**
-     * Показ текущей конфигурации.
-     */
+    /** Показ текущей конфигурации. */
     private void handleConfig() {
         System.out.println();
         System.out.println(config.toString());
     }
 
-    /**
-     * Справка.
-     */
+    /** Справка. */
     private void handleHelp() {
         System.out.println();
         System.out.println("═══════════════════════════════════════════════════════════════");
@@ -424,7 +411,6 @@ public class ConsoleInterface {
         System.out.println();
         System.out.println("═══════════════════════════════════════════════════════════════");
     }
-
 
     // Утилиты для парсинга
     private Integer parseIntOrNull(String s) {

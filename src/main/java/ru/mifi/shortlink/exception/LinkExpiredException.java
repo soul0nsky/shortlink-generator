@@ -1,8 +1,6 @@
 package ru.mifi.shortlink.exception;
 
-/**
- * Исключение выбрасывается когда ссылка недоступна из-за истечения TTL или лимита.
- */
+/** Исключение выбрасывается когда ссылка недоступна из-за истечения TTL или лимита. */
 public class LinkExpiredException extends RuntimeException {
 
     public enum Reason {

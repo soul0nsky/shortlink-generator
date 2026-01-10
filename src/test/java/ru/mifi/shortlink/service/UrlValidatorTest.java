@@ -1,17 +1,17 @@
 package ru.mifi.shortlink.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import ru.mifi.shortlink.exception.InvalidUrlException;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
  * Тесты для валидатора URL.
  *
- * - продуманная валидация URL.
+ * <p>- продуманная валидация URL.
  */
 @DisplayName("UrlValidator Tests")
 class UrlValidatorTest {
@@ -60,12 +60,13 @@ class UrlValidatorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "https://google.com",
-            "http://example.org/page",
-            "https://sub.domain.co.uk/path?q=1",
-            "https://localhost:8080"
-    })
+    @ValueSource(
+            strings = {
+                "https://google.com",
+                "http://example.org/page",
+                "https://sub.domain.co.uk/path?q=1",
+                "https://localhost:8080"
+            })
     @DisplayName("Корректные URL проходят валидацию")
     void shouldAcceptValidUrls(String url) {
         assertDoesNotThrow(() -> UrlValidator.validate(url));

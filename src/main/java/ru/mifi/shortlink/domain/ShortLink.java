@@ -5,9 +5,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Доменная модель короткой ссылки.
- */
+/** Доменная модель короткой ссылки. */
 public class ShortLink {
 
     private final String shortCode;
@@ -18,8 +16,8 @@ public class ShortLink {
     private int clickLimit;
     private final AtomicInteger currentClicks;
 
-    public ShortLink(String shortCode, String originalUrl, UUID ownerUuid,
-                     int clickLimit, long ttlSeconds) {
+    public ShortLink(
+            String shortCode, String originalUrl, UUID ownerUuid, int clickLimit, long ttlSeconds) {
         this.shortCode = Objects.requireNonNull(shortCode, "shortCode не может быть null");
         this.originalUrl = Objects.requireNonNull(originalUrl, "originalUrl не может быть null");
         this.ownerUuid = Objects.requireNonNull(ownerUuid, "ownerUuid не может быть null");
@@ -30,8 +28,14 @@ public class ShortLink {
     }
 
     // Конструктор для десериализации из JSON (восстановление состояния)
-    public ShortLink(String shortCode, String originalUrl, UUID ownerUuid,
-                     int clickLimit, int currentClicks, Instant createdAt, Instant expiresAt) {
+    public ShortLink(
+            String shortCode,
+            String originalUrl,
+            UUID ownerUuid,
+            int clickLimit,
+            int currentClicks,
+            Instant createdAt,
+            Instant expiresAt) {
         this.shortCode = shortCode;
         this.originalUrl = originalUrl;
         this.ownerUuid = ownerUuid;
@@ -41,46 +45,34 @@ public class ShortLink {
         this.expiresAt = expiresAt;
     }
 
-    /**
-     * Проверяет, активна ли ссылка (не истёк TTL и не исчерпан лимит).
-     */
+    /** Проверяет, активна ли ссылка (не истёк TTL и не исчерпан лимит). */
     public boolean isActive() {
         boolean notExpired = Instant.now().isBefore(expiresAt);
         boolean hasClicks = currentClicks.get() < clickLimit;
         return notExpired && hasClicks;
     }
 
-    /**
-     * Проверяет, истекло ли время жизни ссылки.
-     */
+    /** Проверяет, истекло ли время жизни ссылки. */
     public boolean isExpired() {
         return Instant.now().isAfter(expiresAt);
     }
 
-    /**
-     * Проверяет, исчерпан ли лимит переходов.
-     */
+    /** Проверяет, исчерпан ли лимит переходов. */
     public boolean isLimitExhausted() {
         return currentClicks.get() >= clickLimit;
     }
 
-    /**
-     * Атомарно увеличивает счётчик переходов.
-     */
+    /** Атомарно увеличивает счётчик переходов. */
     public int incrementClicks() {
         return currentClicks.incrementAndGet();
     }
 
-    /**
-     * Проверяет, является ли указанный UUID владельцем ссылки.
-     */
+    /** Проверяет, является ли указанный UUID владельцем ссылки. */
     public boolean isOwnedBy(UUID uuid) {
         return ownerUuid.equals(uuid);
     }
 
-    /**
-     * Обновляет лимит переходов (только для владельца).
-     */
+    /** Обновляет лимит переходов (только для владельца). */
     public void updateClickLimit(int newLimit) {
         if (newLimit <= 0) {
             throw new IllegalArgumentException("Лимит должен быть положительным числом");
@@ -88,17 +80,37 @@ public class ShortLink {
         this.clickLimit = newLimit;
     }
 
-    public String getShortCode() { return shortCode; }
-    public String getOriginalUrl() { return originalUrl; }
-    public UUID getOwnerUuid() { return ownerUuid; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getExpiresAt() { return expiresAt; }
-    public int getClickLimit() { return clickLimit; }
-    public int getCurrentClicks() { return currentClicks.get(); }
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public String getOriginalUrl() {
+        return originalUrl;
+    }
+
+    public UUID getOwnerUuid() {
+        return ownerUuid;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public int getClickLimit() {
+        return clickLimit;
+    }
+
+    public int getCurrentClicks() {
+        return currentClicks.get();
+    }
 
     /**
-     * Возвращает количество оставшихся переходов.
-     * Используется в CLI для информирования пользователя.
+     * Возвращает количество оставшихся переходов. Используется в CLI для информирования
+     * пользователя.
      */
     public int getRemainingClicks() {
         return Math.max(0, clickLimit - currentClicks.get());
@@ -106,8 +118,10 @@ public class ShortLink {
 
     @Override
     public String toString() {
-        return String.format("[%s] %s → %s (осталось переходов: %d, истекает: %s)",
-                shortCode, originalUrl,
+        return String.format(
+                "[%s] %s → %s (осталось переходов: %d, истекает: %s)",
+                shortCode,
+                originalUrl,
                 isActive() ? "активна" : "неактивна",
                 getRemainingClicks(),
                 expiresAt);

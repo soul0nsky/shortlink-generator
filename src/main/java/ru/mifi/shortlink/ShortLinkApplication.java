@@ -9,10 +9,8 @@ import ru.mifi.shortlink.service.LinkService;
 import ru.mifi.shortlink.service.LinkServiceImpl;
 
 /**
- * Точка входа в приложение.
- * - Чистые слои (config → repository → service → cli)
- * - Dependency Injection (зависимости передаются через конструкторы)
- * - Легко тестируемая структура
+ * Точка входа в приложение. - Чистые слои (config → repository → service → cli) - Dependency
+ * Injection (зависимости передаются через конструкторы) - Легко тестируемая структура
  */
 public class ShortLinkApplication {
 
@@ -30,21 +28,22 @@ public class ShortLinkApplication {
         LinkService linkService = new LinkServiceImpl(repository, config);
 
         // 4. Запускаем планировщик автоочистки просроченных ссылок
-        CleanupScheduler cleanupScheduler = new CleanupScheduler(
-                repository,
-                config.getCleanupIntervalSeconds()
-        );
+        CleanupScheduler cleanupScheduler =
+                new CleanupScheduler(repository, config.getCleanupIntervalSeconds());
         cleanupScheduler.start();
 
         // 5. Запускаем консольный интерфейс
         ConsoleInterface cli = new ConsoleInterface(linkService, config);
 
         // Добавляем shutdown hook для корректного завершения
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.out.println();
-            System.out.println("Завершение работы...");
-            cleanupScheduler.stop();
-        }));
+        Runtime.getRuntime()
+                .addShutdownHook(
+                        new Thread(
+                                () -> {
+                                    System.out.println();
+                                    System.out.println("Завершение работы...");
+                                    cleanupScheduler.stop();
+                                }));
 
         // Запуск интерактивного режима
         cli.start();

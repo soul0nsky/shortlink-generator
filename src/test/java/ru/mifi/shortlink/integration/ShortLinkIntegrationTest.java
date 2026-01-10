@@ -1,5 +1,10 @@
 package ru.mifi.shortlink.integration;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
 import org.junit.jupiter.api.*;
 import ru.mifi.shortlink.config.AppConfig;
 import ru.mifi.shortlink.domain.ShortLink;
@@ -10,19 +15,12 @@ import ru.mifi.shortlink.service.CleanupScheduler;
 import ru.mifi.shortlink.service.LinkService;
 import ru.mifi.shortlink.service.LinkServiceImpl;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
  * Интеграционные тесты — проверяют полный workflow приложения.
  *
- * - Создание ссылок разными пользователями с уникальными кодами
- * - Исчерпание лимита переходов
- * - Истечение времени жизни и автоудаление
- * - Права доступа (удаление/редактирование только владельцем)
+ * <p>- Создание ссылок разными пользователями с уникальными кодами - Исчерпание лимита переходов -
+ * Истечение времени жизни и автоудаление - Права доступа (удаление/редактирование только
+ * владельцем)
  */
 @DisplayName("Integration Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -39,7 +37,8 @@ class ShortLinkIntegrationTest {
         // Удаляем тестовый файл перед каждым тестом
         try {
             Files.deleteIfExists(Path.of(TEST_DATA_FILE));
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         config = new AppConfig();
         repository = new InMemoryLinkRepository(TEST_DATA_FILE);
@@ -51,7 +50,8 @@ class ShortLinkIntegrationTest {
         // Удаляем тестовый файл после теста
         try {
             Files.deleteIfExists(Path.of(TEST_DATA_FILE));
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 
     @Test
@@ -70,8 +70,8 @@ class ShortLinkIntegrationTest {
         assertEquals("https://example.com", service.resolveAndTrack(code));
 
         // Четвёртый переход должен быть заблокирован
-        LinkExpiredException ex = assertThrows(LinkExpiredException.class,
-                () -> service.resolveAndTrack(code));
+        LinkExpiredException ex =
+                assertThrows(LinkExpiredException.class, () -> service.resolveAndTrack(code));
         assertEquals(LinkExpiredException.Reason.LIMIT_EXHAUSTED, ex.getReason());
     }
 
@@ -117,8 +117,8 @@ class ShortLinkIntegrationTest {
         Thread.sleep(1500);
 
         // Теперь должна быть заблокирована
-        LinkExpiredException ex = assertThrows(LinkExpiredException.class,
-                () -> service.resolveAndTrack(code));
+        LinkExpiredException ex =
+                assertThrows(LinkExpiredException.class, () -> service.resolveAndTrack(code));
         assertEquals(LinkExpiredException.Reason.TTL_EXPIRED, ex.getReason());
     }
 
@@ -168,7 +168,8 @@ class ShortLinkIntegrationTest {
         assertEquals(3, service.getUserLinks(user2).size());
 
         // User2 не может удалить ссылку User1
-        assertThrows(ru.mifi.shortlink.exception.AccessDeniedException.class,
+        assertThrows(
+                ru.mifi.shortlink.exception.AccessDeniedException.class,
                 () -> service.deleteLink(link1.getShortCode(), user2));
 
         // User1 успешно удаляет свою ссылку
