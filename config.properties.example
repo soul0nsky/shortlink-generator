@@ -1,0 +1,10 @@
+#
+# Этот файл можно разместить рядом с JAR-файлом
+# для изменения настроек без перекомпиляции.
+# удалите .example примените свои настройки
+#
+default.click.limit=10
+default.ttl.seconds=86400
+short.code.length=6
+cleanup.interval.seconds=60
+data.file.path=shortlinks_data.json
