@@ -41,7 +41,6 @@ public class ShortLinkApplication {
                         new Thread(
                                 () -> {
                                     System.out.println();
-                                    System.out.println("Завершение работы...");
                                     cleanupScheduler.stop();
                                 }));
 
